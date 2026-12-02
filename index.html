@@ -233,7 +233,21 @@
   .nav-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; }
   .nav-links a:hover { color: var(--accent); }
   .nav-cta { padding: 7px 16px; border-radius: 9px; background: linear-gradient(120deg,var(--accent),var(--accent2)); color: #14100a; font-size: 13px; font-weight: 700; text-decoration: none; }
-  @media (max-width: 640px) { .nav-links { display: none; } .nav-inner { justify-content: space-between; } }
+  /* 顶部导航：联系作者 QQ（点击复制，与页底「联系作者」一致） */
+  .nav-qq {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 9px;
+    background: var(--card); border: 1px solid var(--card-border);
+    color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    font-family: inherit; backdrop-filter: blur(8px);
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .nav-qq:hover { color: var(--accent); border-color: var(--accent); }
+  .nav-qq b { color: var(--text); font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Courier New', monospace; font-weight: 700; }
+  .nav-qq .qq-ok { color: var(--ok); font-weight: 700; }
+  .nav-qq .qq-ok[hidden] { display: none; }
+  @media (max-width: 640px) { .nav-links { display: none; } .nav-inner { justify-content: space-between; } .nav-qq { margin-left: auto; } .nav-qq .qq-label { display: none; } }
   section[id] { scroll-margin-top: 70px; }
 
   /* ---- 价格双卡 ---- */
@@ -291,6 +305,11 @@
       <a href="#start">上手</a>
       <a href="#sources">关于书源</a>
     </div>
+    <button class="nav-qq" id="navQq" type="button" title="点击复制作者 QQ 号（与页底「联系作者」一致）">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L4 20l1-3.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>
+      <span class="qq-label">联系作者</span>QQ <b>1563475968</b>
+      <span class="qq-ok" id="navQqOk" hidden>已复制 ✓</span>
+    </button>
     <a class="nav-cta" href="#download">下载</a>
   </div>
 </nav>
@@ -602,6 +621,37 @@ document.addEventListener('DOMContentLoaded', function () {
   } else {
     el('status').textContent = '发布者尚未配置下载地址';
   }
+});
+
+// ---- 顶部导航：联系作者 QQ —— 点击复制号码，与页底「联系作者」保持一致 ----
+document.addEventListener('DOMContentLoaded', function () {
+  var qqBtn = document.getElementById('navQq');
+  if (!qqBtn) return;
+  qqBtn.addEventListener('click', function () {
+    var numEl = qqBtn.querySelector('b');
+    var text = numEl ? numEl.textContent.trim() : '';
+    if (!text) return;
+    var ok = document.getElementById('navQqOk');
+    var done = function () {
+      if (!ok) return;
+      ok.hidden = false;
+      setTimeout(function () { ok.hidden = true; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, done);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  });
 });
 
 // ---- 当前时间：优先取网络时间（本站响应头 Date，服务器/CDN 已校时），取不到再降级作者本机时间 ----
